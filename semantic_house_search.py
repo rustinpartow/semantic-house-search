@@ -639,6 +639,16 @@ class SemanticHouseSearch:
         ]
         
         print(f"📋 Generated {len(demo_properties)} demo properties for testing")
+        
+        # Apply semantic scoring to demo properties
+        if self.config["semantic"]["enable_semantic_search"] and self.semantic_query:
+            print("🧠 Applying semantic scoring to demo properties...")
+            for prop in demo_properties:
+                semantic_score, matches, explanations = self.calculate_semantic_score(prop)
+                prop['semantic_score'] = semantic_score
+                prop['semantic_matches'] = matches
+                prop['semantic_explanations'] = explanations
+        
         return demo_properties
     
     def extract_property_data(self, listing, listing_type):
