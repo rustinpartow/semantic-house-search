@@ -503,6 +503,11 @@ class SemanticHouseSearch:
                         all_properties.extend(properties)
                         print(f"✅ Found {len(properties)} {listing_type} properties from {endpoint}")
                         break
+                elif response.status_code == 403:
+                    print(f"🚫 403 Forbidden - Zillow is blocking this IP. Skipping to demo data.")
+                    print(f"⚠️  WARNING: You are being rate limited or blocked by Zillow.")
+                    print(f"💡 This usually means too many requests or suspicious activity detected.")
+                    break  # Don't try other endpoints if we're blocked
                 elif response.status_code == 404:
                     print(f"⚠️  404 error for {endpoint} - trying alternative approach")
                     # Try with a simpler payload
@@ -527,12 +532,21 @@ class SemanticHouseSearch:
                             all_properties.extend(properties)
                             print(f"✅ Found {len(properties)} {listing_type} properties with fallback method")
                             break
+                    elif response.status_code == 403:
+                        print(f"🚫 403 Forbidden on fallback attempt - definitely blocked")
+                        print(f"⚠️  WARNING: Zillow is actively blocking all requests from this IP.")
+                        break
                 else:
                     print(f"❌ Status code: {response.status_code} for {endpoint}")
                     
             except Exception as e:
                 print(f"❌ Error with {endpoint}: {e}")
                 continue
+        
+        # If no properties found and we're likely being blocked, return demo data
+        if not all_properties:
+            print("⚠️  Zillow appears to be blocking requests. Using demo data for testing...")
+            all_properties = self.get_demo_properties()
         
         return all_properties
     
@@ -570,6 +584,62 @@ class SemanticHouseSearch:
         except Exception as e:
             print(f"Error parsing properties: {e}")
             return []
+    
+    def get_demo_properties(self):
+        """Return demo properties when Zillow is blocked"""
+        demo_properties = [
+            {
+                'zpid': 'demo_001',
+                'listing_type': 'for_sale',
+                'address': '123 Mission St, San Francisco, CA 94103',
+                'price': 1450000,
+                'price_per_sqft': 1208,
+                'beds': 2,
+                'baths': 2,
+                'sqft': 1200,
+                'home_type': 'CONDO',
+                'status': 'FOR_SALE',
+                'listed_date': '2025-01-15',
+                'days_on_market': 18,
+                'broker': 'Demo Realty',
+                'url': 'https://www.zillow.com/demo',
+                'image_url': 'https://via.placeholder.com/300x200?text=Demo+Property',
+                'latitude': 37.7749,
+                'longitude': -122.4194,
+                'lot_size': 0,
+                'year_built': 2018,
+                'semantic_score': 0.0,
+                'semantic_matches': [],
+                'semantic_explanations': []
+            },
+            {
+                'zpid': 'demo_002',
+                'listing_type': 'for_sale',
+                'address': '456 Castro St, San Francisco, CA 94114',
+                'price': 1650000,
+                'price_per_sqft': 1375,
+                'beds': 2,
+                'baths': 1,
+                'sqft': 1200,
+                'home_type': 'SINGLE_FAMILY',
+                'status': 'FOR_SALE',
+                'listed_date': '2025-01-10',
+                'days_on_market': 23,
+                'broker': 'Demo Realty',
+                'url': 'https://www.zillow.com/demo',
+                'image_url': 'https://via.placeholder.com/300x200?text=Demo+House',
+                'latitude': 37.7609,
+                'longitude': -122.4350,
+                'lot_size': 2500,
+                'year_built': 2005,
+                'semantic_score': 0.0,
+                'semantic_matches': [],
+                'semantic_explanations': []
+            }
+        ]
+        
+        print(f"📋 Generated {len(demo_properties)} demo properties for testing")
+        return demo_properties
     
     def extract_property_data(self, listing, listing_type):
         """Extract comprehensive property data with semantic scoring"""
@@ -823,6 +893,17 @@ class SemanticHouseSearch:
         # Scan for-sale properties
         for_sale_properties = self.fetch_properties("for_sale")
         self.properties.extend(for_sale_properties)
+        
+        # Check if we're using demo data and warn the user
+        if for_sale_properties and any(p.get('zpid', '').startswith('demo_') for p in for_sale_properties):
+            print("\n🚨 IMPORTANT: Using DEMO DATA due to Zillow blocking!")
+            print("⚠️  Zillow is rate limiting or blocking this IP address.")
+            print("💡 This usually happens when:")
+            print("   - Too many requests are made too quickly")
+            print("   - Requests come from a cloud provider IP (like Railway)")
+            print("   - Zillow's anti-bot measures are triggered")
+            print("🔧 The demo data will still show semantic scoring functionality.")
+            print("=" * 60)
         
         # Optionally scan sold properties
         if self.config["filters"]["include_sold"]:
