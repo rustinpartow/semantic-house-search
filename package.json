@@ -1,0 +1,25 @@
+{
+  "name": "property-search",
+  "version": "0.1.0",
+  "description": "Semantic property search application",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "lint:js": "eslint static/js/**/*.js",
+    "lint:js:fix": "eslint static/js/**/*.js --fix",
+    "format:js": "prettier --write static/js/**/*.js",
+    "format:css": "prettier --write static/css/**/*.css",
+    "dev:server": "python app.py",
+    "install:playwright": "npx playwright install"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "eslint": "^8.54.0",
+    "prettier": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

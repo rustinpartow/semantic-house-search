@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🧠 Semantic House Search</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+
+    <!-- Modular CSS Architecture -->
+    <link href="{{ url_for('static', filename='css/base/variables.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/base/reset.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/base/typography.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/components/buttons.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body>
@@ -12,7 +19,12 @@
         <!-- Header -->
         <header class="header">
             <div class="header-content">
-                <h1><i class="fas fa-brain"></i> Semantic House Search</h1>
+                <div class="header-title-row">
+                    <h1><i class="fas fa-brain"></i> Semantic House Search</h1>
+                    <a href="/rentals" class="mode-toggle-btn">
+                        <i class="fas fa-home"></i> Switch to Rent
+                    </a>
+                </div>
                 <p class="subtitle">Find your perfect home using natural language queries</p>
             </div>
         </header>
@@ -20,62 +32,102 @@
         <!-- Search Form -->
         <div class="search-section">
             <form id="searchForm" class="search-form">
-                <div class="form-group">
+                <!-- Natural Language Query -->
+                <div class="form-group main-query">
                     <label for="query">
                         <i class="fas fa-comment-dots"></i> Describe your ideal home
                     </label>
                     <textarea 
                         id="query" 
                         name="query" 
-                        placeholder="e.g., 'no one living above me, NOT a fixer-upper, high ceilings, natural light, in a safe neighborhood like Cole Valley or Hayes Valley'"
-                        rows="3"
+                        placeholder="e.g., 'no one above me, NOT a fixer-upper, high ceilings, natural light, in a safe neighborhood'"
+                        rows="2"
                         required
                     ></textarea>
-                    <small class="help-text">Use natural language to describe what you're looking for</small>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="min_price">
-                            <i class="fas fa-dollar-sign"></i> Min Price
-                        </label>
-                        <input type="number" id="min_price" name="min_price" value="1000000" min="0" step="10000">
-                    </div>
-                    <div class="form-group">
-                        <label for="max_price">
-                            <i class="fas fa-dollar-sign"></i> Max Price
-                        </label>
-                        <input type="number" id="max_price" name="max_price" value="2000000" min="0" step="10000">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="min_sqft">
-                            <i class="fas fa-home"></i> Min Sqft
-                        </label>
-                        <input type="number" id="min_sqft" name="min_sqft" value="1000" min="0" step="50">
-                    </div>
-                    <div class="form-group">
-                        <label for="max_sqft">
-                            <i class="fas fa-home"></i> Max Sqft
-                        </label>
-                        <input type="number" id="max_sqft" name="max_sqft" value="2000" min="0" step="50">
+                <!-- Map Interface -->
+                <div class="map-section">
+                    <label><i class="fas fa-map"></i> Select Search Area</label>
+                    <div class="map-container">
+                        <div id="searchMap"></div>
+                        <div class="map-controls">
+                            <div class="map-tools">
+                                <button type="button" id="drawPolygon" class="map-btn active">
+                                    <i class="fas fa-draw-polygon"></i> Draw Area
+                                </button>
+                                <button type="button" id="likeArea" class="map-btn">
+                                    <i class="fas fa-heart"></i> Like
+                                </button>
+                                <button type="button" id="loveArea" class="map-btn">
+                                    <i class="fas fa-heart"></i> Love
+                                </button>
+                            </div>
+                            <div class="location-info">
+                                <span id="currentLocation">San Francisco, CA</span>
+                                <span id="searchRadius">2.0 miles</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="center">
-                            <i class="fas fa-map-marker-alt"></i> Location
-                        </label>
-                        <input type="text" id="center" name="center" value="San Francisco, CA" placeholder="e.g., San Francisco, CA">
+                <!-- Simplified Controls -->
+                <div class="slider-controls">
+                    <!-- Price Range -->
+                    <div class="slider-group">
+                        <label>💰 Price Range</label>
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label for="min_price">Min Price</label>
+                                <input type="number" id="min_price" name="min_price" min="500000" max="5000000" value="1000000" step="50000">
+                            </div>
+                            <div class="input-field">
+                                <label for="max_price">Max Price</label>
+                                <input type="number" id="max_price" name="max_price" min="500000" max="5000000" value="2000000" step="50000">
+                            </div>
+                        </div>
+                        <div class="slider-values">
+                            <span id="min_price_display">$1,000,000</span>
+                            <span>to</span>
+                            <span id="max_price_display">$2,000,000</span>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="radius">
-                            <i class="fas fa-circle"></i> Radius (miles)
-                        </label>
-                        <input type="number" id="radius" name="radius" value="2.0" min="0.1" max="10" step="0.1">
+
+                    <!-- Square Footage Range -->
+                    <div class="slider-group">
+                        <label>🏠 Square Footage</label>
+                        <div class="input-group">
+                            <div class="input-field">
+                                <label for="min_sqft">Min Sqft</label>
+                                <input type="number" id="min_sqft" name="min_sqft" min="500" max="5000" value="1000" step="100">
+                            </div>
+                            <div class="input-field">
+                                <label for="max_sqft">Max Sqft</label>
+                                <input type="number" id="max_sqft" name="max_sqft" min="500" max="5000" value="2000" step="100">
+                            </div>
+                        </div>
+                        <div class="slider-values">
+                            <span id="min_sqft_display">1,000 sqft</span>
+                            <span>to</span>
+                            <span id="max_sqft_display">2,000 sqft</span>
+                        </div>
+                    </div>
+
+                    <!-- Location and Radius -->
+                    <div class="location-controls">
+                        <div class="form-group compact">
+                            <label for="center">
+                                <i class="fas fa-map-marker-alt"></i> Location
+                            </label>
+                            <input type="text" id="center" name="center" value="San Francisco, CA" placeholder="e.g., San Francisco, CA">
+                        </div>
+                        <div class="form-group compact">
+                            <label for="radius">
+                                <i class="fas fa-circle"></i> Radius
+                            </label>
+                            <input type="range" id="radius" name="radius" min="0.5" max="5" value="2.0" step="0.1" class="radius-slider">
+                            <span id="radius_display">2.0 miles</span>
+                        </div>
                     </div>
                 </div>
 
@@ -105,6 +157,12 @@
                 <div id="interpretedFilters" class="interpreted-filters"></div>
             </div>
 
+            <!-- Results Map -->
+            <div id="resultsMap" class="results-map hidden">
+                <h3><i class="fas fa-map"></i> Properties on Map</h3>
+                <div id="propertiesMap" class="properties-map"></div>
+            </div>
+
             <!-- Properties Grid -->
             <div id="propertiesGrid" class="properties-grid"></div>
 
@@ -129,6 +187,18 @@
         <p>Built with ❤️ for finding your perfect home • Data from Zillow</p>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Modular JavaScript Architecture -->
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Fallback for browsers without module support -->
+    <script nomodule>
+        console.warn('Your browser does not support ES6 modules. Please upgrade for the best experience.');
+        // Load legacy app.js for older browsers
+        const script = document.createElement('script');
+        script.src = '{{ url_for("static", filename="js/app.js") }}';
+        document.head.appendChild(script);
+    </script>
 </body>
 </html>

@@ -1,25 +1,38 @@
 #!/usr/bin/env python3
 """semantic_house_search.py
-RAG-powered semantic house search tool that combines Zillow's native filters 
-with LLM-powered natural language queries.
-
-Features:
-- Hard filters: Price, sqft, location, home type
-- Semantic search: Natural language queries like "no one living above me, NOT a fixer-upper"
-- Hybrid ranking: Combines hard filters with semantic relevance scoring
-- Beautiful HTML reports with match explanations
-
-Example usage:
-$ python semantic_house_search.py --config semantic_config.json
-$ python semantic_house_search.py --query "no one living above me, NOT a fixer-upper" --price "1.2M-1.75M" --sqft "750-1500"
+Main property search orchestration module.
+Integrates semantic analysis, spatial analysis, and data fetching.
 """
 
-import json, statistics, requests, time, random, argparse, os, math
+import argparse
+import json
+import math
+import os
+import random
+import re
+import statistics
+import time
 from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
-import re
-from typing import List, Dict, Any, Optional, Tuple
+
+# Import required modules
+try:
+    from .alternative_data_sources import AlternativeDataProvider
+    from .datafiniti_provider import DatafinitiProvider
+    from .mls_data_provider import MLSDataProvider
+    from .semantic_analyzer import SemanticAnalyzer
+    from .spatial_analyzer import SpatialAnalyzer
+except ImportError:
+    # Fallback for direct imports
+    from alternative_data_sources import AlternativeDataProvider
+    from datafiniti_provider import DatafinitiProvider
+    from mls_data_provider import MLSDataProvider
+    from semantic_analyzer import SemanticAnalyzer
+    from spatial_analyzer import SpatialAnalyzer
 
 # Default configuration
 DEFAULT_CONFIG = {
@@ -51,14 +64,38 @@ DEFAULT_CONFIG = {
 }
 
 class SemanticHouseSearch:
-    def __init__(self, config):
+    """Main property search orchestration class"""
+    
+    def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.session = self.create_session()
-        self.properties = []
-        self.search_bounds = self.calculate_search_bounds()
-        self.semantic_query = None
-        self.interpreted_filters = {}
+        self.semantic_analyzer = SemanticAnalyzer(config)
+        self.spatial_analyzer = SpatialAnalyzer(config)
         
+        # Initialize MLS provider if configured
+        self.mls_provider = None
+        if config.get("mls", {}).get("enabled", False):
+            self.mls_provider = MLSDataProvider(config)
+            print("✅ MLS provider initialized")
+        
+        # Initialize Datafiniti provider (primary data source)
+        self.datafiniti_provider = None
+        if config.get("datafiniti", {}).get("enabled", False):
+            datafiniti_config = config["datafiniti"]
+            self.datafiniti_provider = DatafinitiProvider(datafiniti_config["api_token"])
+            print("✅ Datafiniti provider initialized")
+        
+        # Initialize alternative data sources as fallback
+        self.alternative_provider = AlternativeDataProvider(config)
+        print("✅ Alternative data sources initialized")
+        
+        # Initialize core attributes
+        self.semantic_query = None
+        self.spatial_preferences = None
+        self.properties = []
+        self.interpreted_filters = {}
+        self.session = self.create_session()
+        self.search_bounds = self.calculate_search_bounds()
+    
     def create_session(self):
         """Create configured session"""
         session = requests.Session()
@@ -183,6 +220,16 @@ class SemanticHouseSearch:
         semantic_mappings = {
             # No one living above = top floor condos, townhomes, single family
             "no one living above": {
+                "home_types": ["TOWNHOUSE", "SINGLE_FAMILY"],
+                "preferences": ["top_floor_condo"],
+                "excluded_home_types": ["mid_floor_condo", "ground_floor_condo"]
+            },
+            "no one above me": {
+                "home_types": ["TOWNHOUSE", "SINGLE_FAMILY"],
+                "preferences": ["top_floor_condo"],
+                "excluded_home_types": ["mid_floor_condo", "ground_floor_condo"]
+            },
+            "no one above": {
                 "home_types": ["TOWNHOUSE", "SINGLE_FAMILY"],
                 "preferences": ["top_floor_condo"],
                 "excluded_home_types": ["mid_floor_condo", "ground_floor_condo"]
@@ -672,59 +719,125 @@ class SemanticHouseSearch:
         
         return demo_properties
     
-    def try_alternative_sources(self, listing_type):
+    def try_alternative_sources(self, listing_type: str) -> List[Dict[str, Any]]:
         """Try alternative data sources when Zillow is blocked"""
-        print("🔍 Trying alternative data sources...")
+        print("🔄 Trying alternative data sources...")
         
-        # Try Redfin API (if available)
-        redfin_properties = self.try_redfin_api(listing_type)
-        if redfin_properties:
-            return redfin_properties
+        # Try Datafiniti first (primary alternative)
+        if self.datafiniti_provider and self.datafiniti_provider.is_available():
+            print("🎯 Attempting Datafiniti search...")
+            try:
+                datafiniti_filters = self._build_datafiniti_filters(listing_type)
+                datafiniti_properties = self.datafiniti_provider.search_properties(datafiniti_filters)
+                
+                if datafiniti_properties:
+                    print(f"✅ Datafiniti search successful: {len(datafiniti_properties)} properties found")
+                    return datafiniti_properties
+                else:
+                    print("⚠️  Datafiniti search returned no properties")
+                    
+            except Exception as e:
+                print(f"❌ Datafiniti search failed: {e}")
         
-        # Try MLS data (if available)
-        mls_properties = self.try_mls_data(listing_type)
-        if mls_properties:
-            return mls_properties
+        # Try MLS if available
+        if self.mls_provider and self.mls_provider.is_available():
+            print("🎯 Attempting MLS search...")
+            try:
+                mls_filters = self._build_mls_filters(listing_type)
+                mls_properties = self.mls_provider.search_properties(mls_filters)
+                
+                if mls_properties:
+                    print(f"✅ MLS search successful: {len(mls_properties)} properties found")
+                    return mls_properties
+                else:
+                    print("⚠️  MLS search returned no properties")
+                    
+            except Exception as e:
+                print(f"❌ MLS search failed: {e}")
         
-        # Try public records
-        public_properties = self.try_public_records(listing_type)
-        if public_properties:
-            return public_properties
+        # Try other alternative sources (Redfin, public records, etc.)
+        if self.alternative_provider.is_available():
+            print("🎯 Attempting other alternative sources search...")
+            try:
+                alt_filters = self._build_alternative_filters(listing_type)
+                alt_properties = self.alternative_provider.search_properties(alt_filters)
+                
+                if alt_properties:
+                    print(f"✅ Alternative sources successful: {len(alt_properties)} properties found")
+                    return alt_properties
+                else:
+                    print("⚠️  Alternative sources returned no properties")
+                    
+            except Exception as e:
+                print(f"❌ Alternative sources search failed: {e}")
         
-        print("❌ No alternative data sources available")
+        print("❌ All alternative data sources failed")
         return []
     
-    def try_redfin_api(self, listing_type):
-        """Try Redfin API as alternative to Zillow"""
-        try:
-            print("🔍 Trying Redfin API...")
-            # Redfin has similar data structure to Zillow
-            # This would require Redfin API access
-            return []
-        except Exception as e:
-            print(f"❌ Redfin API failed: {e}")
-            return []
+    def _build_mls_filters(self, listing_type: str) -> Dict[str, Any]:
+        """Build filters for MLS search"""
+        filters = {
+            "home_types": self.config.get("filters", {}).get("home_types", []),
+            "min_price": self.config.get("filters", {}).get("min_price"),
+            "max_price": self.config.get("filters", {}).get("max_price"),
+            "min_beds": self.config.get("filters", {}).get("min_beds"),
+            "min_baths": self.config.get("filters", {}).get("min_baths"),
+            "min_sqft": self.config.get("filters", {}).get("min_sqft"),
+            "max_sqft": self.config.get("filters", {}).get("max_sqft")
+        }
+        
+        # Add location filters if available
+        if self.spatial_preferences and self.spatial_preferences.get("center"):
+            center = self.spatial_preferences["center"]
+            if isinstance(center, dict) and "latitude" in center and "longitude" in center:
+                filters["latitude"] = center["latitude"]
+                filters["longitude"] = center["longitude"]
+                filters["radius"] = self.spatial_preferences.get("radius", 2.0)
+        
+        return filters
     
-    def try_mls_data(self, listing_type):
-        """Try MLS data as alternative source"""
-        try:
-            print("🔍 Trying MLS data...")
-            # MLS data would require broker access
-            return []
-        except Exception as e:
-            print(f"❌ MLS data failed: {e}")
-            return []
+    def _build_datafiniti_filters(self, listing_type: str) -> Dict[str, Any]:
+        """Build filters for Datafiniti search"""
+        filters = {
+            "home_types": self.config.get("filters", {}).get("home_types", []),
+            "min_price": self.config.get("filters", {}).get("min_price"),
+            "max_price": self.config.get("filters", {}).get("max_price"),
+            "min_beds": self.config.get("filters", {}).get("min_beds"),
+            "min_baths": self.config.get("filters", {}).get("min_baths"),
+            "min_sqft": self.config.get("filters", {}).get("min_sqft"),
+            "max_sqft": self.config.get("filters", {}).get("max_sqft")
+        }
+        
+        # Add location filters if available
+        if self.spatial_preferences and self.spatial_preferences.get("center"):
+            center = self.spatial_preferences["center"]
+            if isinstance(center, dict) and "latitude" in center and "longitude" in center:
+                filters["latitude"] = center["latitude"]
+                filters["longitude"] = center["longitude"]
+                filters["radius"] = self.spatial_preferences.get("radius", 2.0)
+        
+        return filters
     
-    def try_public_records(self, listing_type):
-        """Try public property records as alternative source"""
-        try:
-            print("🔍 Trying public records...")
-            # Public records are limited but available
-            # This would require scraping county assessor sites
-            return []
-        except Exception as e:
-            print(f"❌ Public records failed: {e}")
-            return []
+    def _build_alternative_filters(self, listing_type: str) -> Dict[str, Any]:
+        """Build filters for alternative data sources"""
+        filters = {
+            "min_price": self.config.get("filters", {}).get("min_price"),
+            "max_price": self.config.get("filters", {}).get("max_price"),
+            "min_beds": self.config.get("filters", {}).get("min_beds"),
+            "min_baths": self.config.get("filters", {}).get("min_baths"),
+            "min_sqft": self.config.get("filters", {}).get("min_sqft"),
+            "max_sqft": self.config.get("filters", {}).get("max_sqft")
+        }
+        
+        # Add location filters if available
+        if self.spatial_preferences and self.spatial_preferences.get("center"):
+            center = self.spatial_preferences["center"]
+            if isinstance(center, dict) and "latitude" in center and "longitude" in center:
+                filters["latitude"] = center["latitude"]
+                filters["longitude"] = center["longitude"]
+                filters["radius"] = self.spatial_preferences.get("radius", 2.0)
+        
+        return filters
     
     def extract_property_data(self, listing, listing_type):
         """Extract comprehensive property data with semantic scoring"""

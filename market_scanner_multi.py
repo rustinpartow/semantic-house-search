@@ -13,8 +13,17 @@ $ python market_scanner_multi.py --config config_multi.json
 $ python market_scanner_multi.py --points "[(37.771301, -122.431588, 1), (37.743336, -122.414442, 0.5)]"
 """
 
-import json, statistics, requests, time, random, argparse, os, math, ast
+import argparse
+import ast
+import json
+import math
+import os
+import random
+import statistics
+import time
 from datetime import datetime, timedelta
+
+import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 

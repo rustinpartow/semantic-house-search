@@ -1,0 +1,142 @@
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+repos:
+  # Python formatting and linting
+  - repo: https://github.com/psf/black
+    rev: 23.9.1
+    hooks:
+      - id: black
+        language_version: python3
+        files: "\\.(py)$"
+        args: ["--line-length=88"]
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.12.0
+    hooks:
+      - id: isort
+        files: "\\.(py)$"
+        args: ["--profile", "black", "--line-length=88"]
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 6.1.0
+    hooks:
+      - id: flake8
+        files: "\\.(py)$"
+        args: ["--max-line-length=88", "--extend-ignore=E203,W503"]
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.5.1
+    hooks:
+      - id: mypy
+        files: "src/.*\\.py$"
+        args: ["--ignore-missing-imports", "--strict"]
+        additional_dependencies: [types-requests]
+
+  # Security scanning
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.5
+    hooks:
+      - id: bandit
+        files: "\\.(py)$"
+        args: ["-r", "src/", "-f", "json"]
+        exclude: "tests/"
+
+  # JavaScript/TypeScript formatting and linting
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v8.52.0
+    hooks:
+      - id: eslint
+        files: "\\.(js|ts|jsx|tsx)$"
+        types: [file]
+        args: ["--fix"]
+        additional_dependencies:
+          - eslint@8.52.0
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.0.3
+    hooks:
+      - id: prettier
+        files: "\\.(js|ts|jsx|tsx|json|css|scss|md|html)$"
+        exclude: "node_modules/"
+
+  # General formatting and validation
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      # Prevent large files from being committed
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+
+      # Check for files that contain merge conflict markers
+      - id: check-merge-conflict
+
+      # Check for debugger imports and py37+ breakpoint() calls
+      - id: debug-statements
+
+      # Check whether the files parse as valid python
+      - id: check-ast
+
+      # Check for case conflicts
+      - id: check-case-conflict
+
+      # Check that scripts with shebangs are executable
+      - id: check-executables-have-shebangs
+
+      # Check JSON files for parseable syntax
+      - id: check-json
+
+      # Check for files that would conflict in case-insensitive filesystems
+      - id: check-case-conflict
+
+      # Check YAML files for parseable syntax
+      - id: check-yaml
+
+      # Check TOML files for parseable syntax
+      - id: check-toml
+
+      # Ensure that (non-binary) files end with a newline
+      - id: end-of-file-fixer
+
+      # Replaces or checks mixed line endings
+      - id: mixed-line-ending
+
+      # Trims trailing whitespace
+      - id: trailing-whitespace
+
+      # Check for files that contain private keys
+      - id: detect-private-key
+
+  # Python security and dependencies
+  - repo: https://github.com/pyupio/safety
+    rev: 2.3.4
+    hooks:
+      - id: safety
+        files: requirements.*\.txt$
+
+  # Dockerfile linting
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint
+        files: Dockerfile.*
+
+  # Commit message formatting
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: ["--strict"]
+
+# Configuration for specific tools
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit.com hooks
+
+    for more information, see https://pre-commit.ci
+  autofix_prs: true
+  autoupdate_branch: ""
+  autoupdate_commit_msg: "[pre-commit.ci] pre-commit autoupdate"
+  autoupdate_schedule: weekly
+  skip: []
+  submodules: false

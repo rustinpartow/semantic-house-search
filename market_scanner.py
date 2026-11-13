@@ -14,8 +14,16 @@ $ pip install requests beautifulsoup4
 $ python market_scanner.py --config config.json
 """
 
-import json, statistics, requests, time, random, argparse, os, math
+import argparse
+import json
+import math
+import os
+import random
+import statistics
+import time
 from datetime import datetime, timedelta
+
+import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 

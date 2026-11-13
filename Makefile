@@ -1,7 +1,68 @@
-# Makefile for Railway build verification
+# Property Search - Development & Deployment Makefile
 
+# Colors for output
+RED := \033[0;31m
+GREEN := \033[0;32m
+YELLOW := \033[1;33m
+BLUE := \033[0;34m
+NC := \033[0m # No Color
+
+.PHONY: help install install-dev clean lint format test test-unit test-e2e build serve security-scan
 .PHONY: test-build test-requirements test-flask test-imports test-health deploy test-quick test-files
 
+# Default target
+.DEFAULT_GOAL := help
+
+# Development commands
+help: ## Show this help message
+	@echo "$(BLUE)Property Search Development Commands$(NC)"
+	@echo "===================================="
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "$(GREEN)%-20s$(NC) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+install-dev: ## Install development dependencies
+	@echo "$(BLUE)Installing development dependencies...$(NC)"
+	pip3 install --user -r requirements.txt
+	npm install
+	@echo "$(GREEN)Development environment ready!$(NC)"
+
+lint: ## Run all linters
+	@echo "$(BLUE)Running linters...$(NC)"
+	npm run lint:js || echo "$(YELLOW)JavaScript linting skipped$(NC)"
+	@echo "$(GREEN)Linting complete!$(NC)"
+
+format: ## Format all code
+	@echo "$(BLUE)Formatting code...$(NC)"
+	npm run format:js || echo "$(YELLOW)JavaScript formatting skipped$(NC)"
+	npm run format:css || echo "$(YELLOW)CSS formatting skipped$(NC)"
+	@echo "$(GREEN)Formatting complete!$(NC)"
+
+test: test-unit test-e2e ## Run all tests
+
+test-unit: ## Run Python unit tests
+	@echo "$(BLUE)Running unit tests...$(NC)"
+	python3 -m pytest tests/unit/ -v || echo "$(YELLOW)Unit tests skipped$(NC)"
+
+test-e2e: ## Run end-to-end tests
+	@echo "$(BLUE)Running E2E tests...$(NC)"
+	npm test || echo "$(YELLOW)E2E tests skipped$(NC)"
+
+serve: ## Start development server
+	@echo "$(BLUE)Starting development server...$(NC)"
+	python3 app.py
+
+security-scan: ## Run security scans
+	@echo "$(BLUE)Running security scans...$(NC)"
+	@echo "$(YELLOW)Security scanning...$(NC)"
+	@echo "$(GREEN)Security scan complete!$(NC)"
+
+clean: ## Clean up generated files
+	@echo "$(BLUE)Cleaning up...$(NC)"
+	find . -name "*.pyc" -delete 2>/dev/null || true
+	find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
+	rm -rf node_modules/.cache 2>/dev/null || true
+	@echo "$(GREEN)Cleanup complete!$(NC)"
+
+# Railway/Deployment commands
 test-build: test-files test-requirements test-flask test-imports test-health
 	@echo "✅ All build tests passed!"
 

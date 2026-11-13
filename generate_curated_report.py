@@ -6,6 +6,7 @@ Generate HTML Report from Curated Property Data
 import json
 from datetime import datetime
 
+
 def generate_html_report(data_file, output_file):
     """Generate HTML report from curated data"""
     

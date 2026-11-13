@@ -1,0 +1,97 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading " Semantic House Search" [level=1] [ref=e5]:
+          - generic [ref=e6]: 
+          - text: Semantic House Search
+        - paragraph [ref=e7]: Find your perfect home using natural language queries
+    - generic [ref=e9]:
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e12]: 
+          - text: Describe your ideal home
+        - textbox " Describe your ideal home" [disabled] [ref=e13]: no one living above me, high ceilings
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - generic [ref=e16]: 
+          - text: Select Search Area
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - generic:
+              - generic:
+                - img
+            - generic:
+              - generic [ref=e20]:
+                - button "Zoom in" [ref=e21] [cursor=pointer]:
+                  - generic [ref=e22] [cursor=pointer]: +
+                - button "Zoom out" [ref=e23] [cursor=pointer]:
+                  - generic [ref=e24] [cursor=pointer]: −
+              - generic [ref=e25]:
+                - link "Leaflet" [ref=e26] [cursor=pointer]:
+                  - /url: https://leafletjs.com
+                  - img [ref=e27] [cursor=pointer]
+                  - text: Leaflet
+                - generic [ref=e31]: "|"
+                - text: © OpenStreetMap contributors
+          - generic [ref=e32]:
+            - generic [ref=e33]:
+              - button " Draw Area" [ref=e34] [cursor=pointer]:
+                - generic [ref=e35] [cursor=pointer]: 
+                - text: Draw Area
+              - button " Like" [ref=e36] [cursor=pointer]:
+                - generic [ref=e37] [cursor=pointer]: 
+                - text: Like
+              - button " Love" [ref=e38] [cursor=pointer]:
+                - generic [ref=e39] [cursor=pointer]: 
+                - text: Love
+            - generic [ref=e40]:
+              - generic [ref=e41]: San Francisco, CA
+              - generic [ref=e42]: 2.0 miles
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45]: 💰 Price Range
+          - generic [ref=e46]:
+            - generic [ref=e47]:
+              - generic [ref=e48]: Min Price
+              - spinbutton "Min Price" [disabled] [ref=e49]: "1000000"
+            - generic [ref=e50]:
+              - generic [ref=e51]: Max Price
+              - spinbutton "Max Price" [disabled] [ref=e52]: "2000000"
+          - generic [ref=e53]:
+            - generic [ref=e54]: $1,000,000
+            - generic [ref=e55]: to
+            - generic [ref=e56]: $2,000,000
+        - generic [ref=e57]:
+          - generic [ref=e58]: 🏠 Square Footage
+          - generic [ref=e59]:
+            - generic [ref=e60]:
+              - generic [ref=e61]: Min Sqft
+              - spinbutton "Min Sqft" [disabled] [ref=e62]: "1000"
+            - generic [ref=e63]:
+              - generic [ref=e64]: Max Sqft
+              - spinbutton "Max Sqft" [disabled] [ref=e65]: "2000"
+          - generic [ref=e66]:
+            - generic [ref=e67]: 1,000 sqft
+            - generic [ref=e68]: to
+            - generic [ref=e69]: 2,000 sqft
+        - generic [ref=e70]:
+          - generic [ref=e71]:
+            - generic [ref=e72]:
+              - generic [ref=e73]: 
+              - text: Location
+            - textbox " Location" [disabled] [ref=e74]: San Francisco, CA
+          - generic [ref=e75]:
+            - generic [ref=e76]:
+              - generic [ref=e77]: 
+              - text: Radius
+            - slider " Radius" [disabled] [ref=e78]: "2"
+            - generic [ref=e79]: 2 miles
+      - button "Searching..." [disabled] [ref=e80]
+    - text:     
+  - contentinfo [ref=e81]:
+    - paragraph [ref=e82]: Built with ❤️ for finding your perfect home • Data from Zillow
+```

@@ -1,0 +1,353 @@
+/* Spatial Preferences Interface Styles */
+
+.spatial-controls {
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+    padding: 10px;
+    min-width: 250px;
+    max-width: 280px;
+}
+
+.spatial-panel h4 {
+    margin: 0 0 10px 0;
+    color: #333;
+    font-size: 14px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 6px;
+}
+
+.spatial-panel h5 {
+    margin: 15px 0 8px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+.circle-types {
+    margin-bottom: 15px;
+}
+
+.circle-types label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.type-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.type-btn {
+    padding: 8px 12px;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+}
+
+.type-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.type-btn.active {
+    border-color: #333;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+    transform: scale(1.05);
+}
+
+.drawing-controls {
+    margin-bottom: 15px;
+}
+
+.drawing-controls button {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: #545b62;
+}
+
+.btn-warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.btn-warning:hover {
+    background: #e0a800;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+    transform: translateY(-1px);
+}
+
+.centroid-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    padding: 10px;
+    background: #f8f9fa;
+}
+
+.centroid-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    margin-bottom: 4px;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    font-size: 12px;
+}
+
+.centroid-type {
+    font-weight: 600;
+    flex: 1;
+}
+
+.centroid-radius {
+    color: #666;
+    font-size: 10px;
+    margin-right: 8px;
+}
+
+.btn-remove {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-remove:hover {
+    background: #c82333;
+    transform: scale(1.1);
+}
+
+/* Map container styles */
+.spatial-map-container {
+    width: 100%;
+    height: 300px;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+    margin-bottom: 15px;
+    position: relative;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+
+.spatial-map-container.hidden {
+    display: none;
+}
+
+.spatial-map-container:not(.hidden) {
+    display: block;
+}
+
+#spatialMap {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Integration with main search interface */
+.spatial-preferences-section {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #dee2e6;
+}
+
+.spatial-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.spatial-preferences-section h3 {
+    margin: 0;
+    color: #333;
+    font-size: 16px;
+}
+
+.spatial-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.spatial-toggle input[type="checkbox"] {
+    transform: scale(1.2);
+}
+
+.spatial-toggle label {
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+}
+
+/* Scoring display styles */
+.scoring-details {
+    margin: 10px 0;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+}
+
+.semantic-score {
+    color: #28a745;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.spatial-score {
+    color: #dc3545;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.final-score {
+    color: #007bff;
+    font-weight: 700;
+    font-size: 14px;
+    border-top: 1px solid #dee2e6;
+    padding-top: 4px;
+    margin-top: 4px;
+}
+
+/* Feedback system styles */
+.feedback-section {
+    max-width: 800px;
+    margin: 30px auto;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.feedback-section h3 {
+    margin: 0 0 10px 0;
+    color: #333;
+    font-size: 18px;
+}
+
+.feedback-section p {
+    margin: 0 0 15px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feedback-form textarea {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+}
+
+.feedback-form textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.feedback-btn {
+    align-self: flex-start;
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.feedback-btn:hover {
+    background: #0056b3;
+    transform: translateY(-1px);
+}
+
+.feedback-status {
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.feedback-status.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.feedback-status.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.feedback-status.hidden {
+    display: none;
+}
+

@@ -1,6 +1,18 @@
 # 🧠 Semantic House Search
 
-A powerful web application that combines Zillow's property data with AI-powered semantic search capabilities. Find your perfect home using natural language queries like "no one living above me, NOT a fixer-upper, high ceilings, natural light."
+> **🚀 NEW USER?** Start here → [**GETTING_STARTED.md**](GETTING_STARTED.md) for a 30-second setup!
+
+A powerful, modern web application that combines property data with AI-powered semantic search capabilities. Built with security-first architecture, modular design, and comprehensive testing. Find your perfect home using natural language queries like "no one living above me, NOT a fixer-upper, high ceilings, natural light."
+
+## 🏗️ **Modern Architecture (2024 Update)**
+
+This application has been completely modernized with:
+- ✅ **Security-first design** with input validation, rate limiting, and CSP headers
+- ✅ **Modular JavaScript architecture** with ES6+ modules and proper separation of concerns
+- ✅ **CSS design system** with custom properties and component-based styling
+- ✅ **Type-safe Python** with pydantic validation and comprehensive error handling
+- ✅ **Testing infrastructure** with Playwright for E2E testing and pytest for unit tests
+- ✅ **Development tooling** with ESLint, Prettier, Black, and pre-commit hooks
 
 ## ✨ Features
 
@@ -22,28 +34,76 @@ A powerful web application that combines Zillow's property data with AI-powered 
 - **API Endpoints**: RESTful API for programmatic access
 - **Error Handling**: Robust error handling and user feedback
 
-## 🚀 Quick Start
+## 🚀 **Quick Start - 3 Easy Steps**
 
-### Local Development
+### **Step 1: Get the Code**
+```bash
+git clone <your-repo-url>
+cd property_search
+```
 
-1. **Clone the repository**
+### **Step 2: One-Command Setup**
+```bash
+make install-dev
+```
+This installs all dependencies and sets up your development environment.
+
+### **Step 3: Run the App**
+```bash
+make serve
+```
+Then open `http://localhost:5000` in your browser! 🎉
+
+---
+
+## 🛠️ **Development Commands**
+
+The project includes a comprehensive Makefile for all development tasks:
+
+```bash
+make help                   # Show all available commands
+make install-dev           # Complete development setup
+make serve                  # Start development server
+make test                   # Run all tests (unit + E2E)
+make lint                   # Run code quality checks
+make format                 # Format all code
+make security-scan          # Run security scans
+make clean                  # Clean up generated files
+```
+
+### **Manual Setup (if needed)**
+
+<details>
+<summary>Click here for manual setup instructions</summary>
+
+**Prerequisites:**
+- Python 3.9+
+- Node.js 16+ (for development tooling)
+- Modern browser with ES6 module support
+
+**Manual Steps:**
+1. **Install Python dependencies**
    ```bash
-   git clone <your-repo-url>
-   cd semantic-house-search
+   pip3 install -r requirements.txt
    ```
 
-2. **Install dependencies**
+2. **Install Node.js dependencies**
    ```bash
-   pip install -r requirements.txt
+   npm install
    ```
 
-3. **Run the application**
+3. **Set up environment**
    ```bash
-   python app.py
+   cp .env.example .env
+   # Edit .env with your configuration
    ```
 
-4. **Open your browser**
-   Navigate to `http://localhost:5000`
+4. **Run the application**
+   ```bash
+   python3 app.py
+   ```
+
+</details>
 
 ### Example Queries
 
@@ -55,20 +115,47 @@ Try these natural language queries:
 - **"move-in ready, city view, not too residential"**
 - **"not edwardian, not super old, safe area like Cole Valley"**
 
-## 🏗️ Architecture
+## 🏗️ Modern Architecture
 
-### Backend (Flask)
-- **`app.py`**: Main Flask application with API endpoints
-- **`semantic_house_search.py`**: Core semantic search engine
-- **API Endpoints**:
-  - `POST /api/search`: Main search endpoint
-  - `GET /api/neighborhoods`: Supported neighborhoods
-  - `GET /health`: Health check
+### Backend (Flask + Pydantic)
+```
+src/
+├── app.py                 # Main Flask application with security middleware
+├── api/
+│   ├── routes/            # API route blueprints
+│   ├── middleware/        # Rate limiting, CORS, security headers
+│   └── schemas/           # Pydantic request/response models
+├── models/                # Data models with validation
+├── services/              # Business logic layer
+└── utils/                 # Configuration and utilities
+```
 
-### Frontend (HTML/CSS/JavaScript)
-- **`templates/index.html`**: Main search interface
-- **`static/css/style.css`**: Beautiful, responsive styling
-- **`static/js/app.js`**: Interactive frontend functionality
+**Key Features:**
+- **Type-safe APIs** with pydantic validation
+- **Security middleware** (rate limiting, CSP headers, input sanitization)
+- **Structured logging** with correlation IDs
+- **Comprehensive error handling** with detailed validation errors
+
+### Frontend (Modular ES6+)
+```
+static/
+├── js/
+│   ├── main.js            # Application entry point
+│   ├── components/        # Reusable UI components
+│   ├── services/          # API and map services
+│   └── utils/             # Formatters, validators, event bus
+└── css/
+    ├── base/              # Variables, reset, typography
+    ├── components/        # Button, form, card components
+    ├── layout/            # Header, footer, grid
+    └── utilities/         # Spacing, responsive helpers
+```
+
+**Key Features:**
+- **ES6 modules** with proper imports/exports
+- **Component-based architecture** with clear separation of concerns
+- **CSS design system** with custom properties
+- **Event-driven communication** between components
 
 ### Semantic Search Engine
 - **Query Interpretation**: Maps natural language to structured filters

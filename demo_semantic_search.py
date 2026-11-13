@@ -4,7 +4,9 @@ Demo script showcasing the semantic house search capabilities.
 """
 
 import json
+
 from semantic_house_search import SemanticHouseSearch, load_config
+
 
 def demo_semantic_queries():
     """Demonstrate various semantic query interpretations"""

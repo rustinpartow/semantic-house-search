@@ -6,6 +6,7 @@ Aggressive Property Filter - Remove properties with parking/remodeling issues
 import json
 from datetime import datetime
 
+
 def aggressive_filter():
     """Remove properties with clear parking or remodeling issues"""
     

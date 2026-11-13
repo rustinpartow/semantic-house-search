@@ -1,0 +1,19 @@
+[Unit]
+Description=Property Search Service
+After=network.target
+
+[Service]
+Type=simple
+User=rustinpartow
+WorkingDirectory=/Users/rustinpartow/price_per_sqft/property_search
+Environment=PORT=5000
+Environment=FLASK_ENV=production
+Environment=SECRET_KEY=your-secret-key-change-this
+ExecStart=/usr/bin/python3 app.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/Users/rustinpartow/price_per_sqft/property_search/logs/service.log
+StandardError=append:/Users/rustinpartow/price_per_sqft/property_search/logs/service_error.log
+
+[Install]
+WantedBy=multi-user.target

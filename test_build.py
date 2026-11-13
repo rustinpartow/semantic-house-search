@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """test_build.py - Automated Railway build verification"""
 
+import os
 import subprocess
 import sys
 import time
-import requests
-import os
 from pathlib import Path
+
+import requests
+
 
 def test_requirements():
     """Test that requirements.txt installs without errors"""

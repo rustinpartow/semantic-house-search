@@ -11,6 +11,7 @@ import json
 import sys
 from datetime import datetime
 
+
 class PropertyFilter:
     def __init__(self, data_file):
         """Initialize the filter with property data"""

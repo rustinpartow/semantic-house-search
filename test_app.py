@@ -3,8 +3,9 @@
 Simple test script to verify the application works
 """
 
-import sys
 import os
+import sys
+
 
 def test_imports():
     """Test that all required modules can be imported"""
@@ -29,8 +30,8 @@ def test_imports():
 def test_semantic_search():
     """Test basic semantic search functionality"""
     try:
-        from semantic_house_search import SemanticHouseSearch, DEFAULT_CONFIG
-        
+        from semantic_house_search import DEFAULT_CONFIG, SemanticHouseSearch
+
         # Create a simple config
         config = DEFAULT_CONFIG.copy()
         config["search_area"]["center"] = "San Francisco, CA"
@@ -55,7 +56,7 @@ def test_flask_app():
     """Test Flask app creation"""
     try:
         from app import app
-        
+
         # Test app creation
         with app.test_client() as client:
             # Test health endpoint
