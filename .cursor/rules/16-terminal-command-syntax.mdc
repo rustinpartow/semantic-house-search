@@ -160,16 +160,8 @@ railway up --service web --detach
 
 ## 11. Makefile Integration
 
-**Create a Makefile for complex operations:**
-```makefile
-deploy:
-	@export RAILWAY_TOKEN=$$(cat .railway-token) && \
-	PID=$$(railway list --json | jq -r '.projects[]|select(.name=="my-project").id') && \
-	railway link "$$PID" && \
-	railway up --service web --detach
-
-install:
-	@CI=1 NO_COLOR=1 npm install --yes --no-audit --no-fund
-```
-
-**Then agents can simply run: `make deploy`**
+Inspect the repository's Makefile before running a target. Here, `make deploy`
+runs build checks, stages changes, commits, and pushes `origin main`. It is not a
+safe verification command. Use `make test-build` and `make -n deploy` to verify
+locally and inspect the deployment command trace without executing it; see
+`13-railway-build-verification.mdc` for setup and details.
