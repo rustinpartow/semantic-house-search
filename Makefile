@@ -77,7 +77,7 @@ railway-monitor: railway-simple
 help:
 	@echo "Available commands:"
 	@echo "  test-build    - Run all build verification tests"
-	@echo "  test-quick    - Run quick tests (imports + gunicorn config)"
+	@echo "  test-quick    - Run quick tests (imports + PORT)"
 	@echo "  test-prod     - Test with production environment variables"
 	@echo "  deploy        - Run tests and deploy to Railway"
 	@echo "  railway-status - Check Railway service status"

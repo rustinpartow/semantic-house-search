@@ -28,7 +28,7 @@ This is the PRIMARY guide for the property search project. ALWAYS start here to 
 
 **1.4: Build Verification (MANDATORY)**
 - ALWAYS run `make test-build` before pushing to GitHub
-- NEVER push without verifying Gunicorn configuration
+- Verify the tracked `python app.py` entry point and health endpoint before pushing
 - ALWAYS test health endpoint locally before deployment
 - Use `deploy.sh` script for automated deployment
 - NEVER claim deployment works without running verification tests

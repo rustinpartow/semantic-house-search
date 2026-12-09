@@ -21,19 +21,6 @@ def test_requirements():
         print(f"✗ Requirements installation failed: {e.stderr}")
         return False
 
-def test_gunicorn_config():
-    """Test Gunicorn configuration"""
-    print("Testing Gunicorn configuration...")
-    try:
-        result = subprocess.run([
-            'gunicorn', 'app:app', '--check-config'
-        ], capture_output=True, text=True, check=True)
-        print("✓ Gunicorn configuration is valid")
-        return True
-    except subprocess.CalledProcessError as e:
-        print(f"✗ Gunicorn configuration failed: {e.stderr}")
-        return False
-
 def test_app_imports():
     """Test that app imports without errors"""
     print("Testing app imports...")
@@ -59,7 +46,7 @@ def test_health_endpoint():
     
     # Start Flask app
     proc = subprocess.Popen([
-        'python', 'app.py'
+        sys.executable, 'app.py'
     ], env=env)
     
     try:
@@ -119,7 +106,6 @@ def main():
         test_required_files,
         test_gunicorn_not_in_requirements,
         test_requirements,
-        test_gunicorn_config,
         test_app_imports,
         test_health_endpoint
     ]
